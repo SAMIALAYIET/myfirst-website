@@ -60,6 +60,13 @@
   .pack .btn{display:block;margin-top:.7rem}
   .option-iso{background:var(--blanc);border:1px solid var(--or);border-left:6px solid var(--or);padding:1.1rem 1.4rem;margin:0 0 2.2rem;font-size:.98rem}
   .option-iso b{color:var(--or)}
+  /* ===== Guide gratuit ===== */
+  .guide-livre{display:flex;gap:2rem;align-items:center;background:var(--blanc);border:1px solid var(--or);padding:1.8rem;margin:2.6rem 0}
+  .guide-couverture{width:170px;max-width:38%;height:auto;box-shadow:0 10px 25px rgba(28,27,24,.18);flex-shrink:0}
+  .guide-etiquette{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--or);margin-bottom:.4rem}
+  .guide-texte h2{margin-bottom:.3rem}
+  .guide-texte p{font-size:.95rem;color:var(--gris);margin:.4rem 0 1.2rem}
+  .guide-texte .poids{font-size:.72rem;color:var(--gris);font-style:italic;margin-left:.8rem}
   /* ===== Étapes ===== */
   .etapes{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem;margin:2rem 0 1rem}
   .etape{background:var(--blanc);border:1px solid var(--ligne);padding:1.5rem;text-align:center}
@@ -90,8 +97,9 @@
   @media(max-width:900px){.menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--creme);flex-direction:column;padding:1.2rem;gap:1rem;border-bottom:1px solid var(--ligne);z-index:10}
   .menu.ouvert{display:flex}
   .burger{display:block}}
-  @media(max-width:860px){.packs{grid-template-columns:1fr}.etapes{grid-template-columns:1fr}.bande-info{grid-template-columns:1fr}
-  footer .colonnes{grid-template-columns:1fr;gap:1.6rem}}
+ @media(max-width:860px){.packs{grid-template-columns:1fr}.etapes{grid-template-columns:1fr}.bande-info{grid-template-columns:1fr}
+ footer .colonnes{grid-template-columns:1fr;gap:1.6rem}}
+ @media(max-width:640px){.guide-livre{flex-direction:column;text-align:center}.guide-texte .poids{display:block;margin:.3rem 0 0}}
 </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3361365856298767"
      crossorigin="anonymous"></script>
@@ -182,6 +190,16 @@
 
  <div class="option-iso"><b>Option isolation — laine de verre + pose : +22 DT/m².</b> À ajouter à votre cloison ou votre plafond pour bloquer la chaleur l'été et le bruit toute l'année. Précisez-le simplement dans votre message WhatsApp.</div>
 
+ <div class="guide-livre" id="guide">
+  <img class="guide-couverture" src="livre-couverture.jpg" alt="Couverture du guide gratuit La Maison Du Placoplâtre — tarifs placo Tunisie, plan d'investissement, plan 90 jours" loading="lazy">
+  <div class="guide-texte">
+   <div class="guide-etiquette">Guide gratuit · PDF · 17 pages</div>
+   <h2>Le livre <em>La Maison Du Placoplâtre</em> — à télécharger</h2>
+   <p>Tout le métier dans un seul guide : les vrais tarifs placo en Tunisie (cloison BA13 75 DT/m², plafond 50 DT/m², contre-cloison 50 DT/m², laine de verre +22 DT/m²), le plan d'investissement à 2 000 $, le catalogue des matériaux avec les prix en TND, les annonces Facebook et Instagram prêtes à publier, les scripts WhatsApp pour répondre aux clients, et le plan de lancement en 90 jours.</p>
+   <a class="btn btn-noir" href="livre-maison-du-placoplatre.pdf" download="Guide-Maison-Du-Placoplatre.pdf">⬇ Télécharger le guide gratuit (PDF)</a><span class="poids">274 Ko — s'ouvre sur téléphone et ordinateur</span>
+  </div>
+ </div>
+
  <h2>Comment commander ?</h2>
  <div class="etapes">
   <div class="etape"><div class="num">1</div><h3>Choisissez votre prestation</h3><p>Cloison BA13 simple : 75 DT/m². Plafond simple : 50 DT/m². Contre-cloison : 50 DT/m². Le même prix partout dans le Grand Tunis, matériaux et pose compris.</p></div>
@@ -208,6 +226,7 @@
    <li><a href="boutique.html">Plafond simple — 50 DT/m²</a></li>
    <li><a href="boutique.html">Contre-cloison — 50 DT/m²</a></li>
    <li><a href="devis_placo.html">Devis en ligne gratuit</a></li>
+   <li><a href="livre-maison-du-placoplatre.pdf" download="Guide-Maison-Du-Placoplatre.pdf">Guide gratuit — PDF à télécharger</a></li>
   </ul></div>
   <div><h4>Contact</h4><ul>
    <li><a href="tel:+21622784561">+216 22 784 561</a></li>
