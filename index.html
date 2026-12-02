@@ -147,6 +147,14 @@ header{position:sticky;top:0;z-index:100;background:var(--creme);border-bottom:1
 .port-carte .lieu{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gris)}
 .fond-blanc{background:var(--blanc)}
 
+/* ===== Guide gratuit ===== */
+.guide-livre{display:flex;gap:2.2rem;align-items:center;background:var(--blanc);border:1px solid var(--or);padding:2rem;margin-top:3rem}
+.guide-couverture{width:170px;max-width:38%;height:auto;box-shadow:0 12px 28px rgba(28,27,24,.18);flex-shrink:0}
+.guide-etiquette{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--or);margin-bottom:.5rem}
+.guide-texte p{font-size:.95rem;color:#4a463f;margin:.5rem 0 1.4rem;max-width:640px}
+.guide-texte .poids{font-size:.72rem;color:var(--gris);font-style:italic;margin-left:1rem}
+@media(max-width:640px){.guide-livre{flex-direction:column;text-align:center;padding:1.6rem}.guide-couverture{width:150px}.guide-texte .poids{display:block;margin:.6rem 0 0}}
+
 .grille-tem{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem;margin-top:3.5rem}
 .tem-carte{background:var(--blanc);border:1px solid var(--ligne);padding:2.4rem 2rem}
 .tem-carte .guillemet{font-family:'Cormorant Garamond',serif;font-size:3.4rem;color:var(--or);line-height:.4;display:block;margin-bottom:1.4rem}
@@ -397,6 +405,20 @@ footer .copyright{max-width:1200px;margin:3rem auto 0;padding-top:1.5rem;border-
  </div>
 </section>
 
+<section id="guide" class="fond-blanc">
+ <div class="conteneur">
+  <div class="guide-livre">
+   <img class="guide-couverture" src="livre-couverture.jpg" alt="Couverture du guide gratuit La Maison Du Placoplâtre — tarifs placo Tunisie, plan d'investissement, plan 90 jours" loading="lazy">
+   <div class="guide-texte">
+    <span class="guide-etiquette">Guide gratuit · PDF · 17 pages</span>
+    <h2>Le livre <em>La Maison Du Placoplâtre</em> —<br>téléchargez-le gratuitement.</h2>
+    <p>Tout le métier dans un seul guide : les vrais tarifs placo en Tunisie (cloison BA13 75 DT/m², plafond 50 DT/m², contre-cloison 50 DT/m², laine de verre +22 DT/m²), le plan d'investissement à 2 000 $, le catalogue des matériaux avec les prix en dinars, les annonces Facebook et Instagram prêtes à publier, les scripts WhatsApp pour répondre aux clients, et le plan de lancement en 90 jours.</p>
+    <a class="btn btn-noir" href="livre-maison-du-placoplatre.pdf" download="Guide-Maison-Du-Placoplatre.pdf">⬇ Télécharger le guide gratuit (PDF)</a><span class="poids">274 Ko — s'ouvre sur téléphone et ordinateur</span>
+   </div>
+  </div>
+ </div>
+</section>
+
 <section id="realisations" class="fond-blanc">
  <div class="conteneur">
   <span class="sur-titre">Nos réalisations</span>
@@ -496,6 +518,7 @@ footer .copyright{max-width:1200px;margin:3rem auto 0;padding-top:1.5rem;border-
   <div><h4>Entreprise</h4><ul>
    <li><a href="#services">Services</a></li>
    <li><a href="boutique.html">Boutique</a></li>
+   <li><a href="livre-maison-du-placoplatre.pdf" download="Guide-Maison-Du-Placoplatre.pdf">Guide gratuit (PDF)</a></li>
    <li><a href="#realisations">Réalisations</a></li>
    <li><a href="#tarifs">Tarifs</a></li>
    <li><a href="#faq">FAQ</a></li>
