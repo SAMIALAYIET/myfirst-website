@@ -343,6 +343,7 @@ select.ch-st.fait{background:#dff0e2}
 <section id="tab-liste" class="tab">
   <div class="help">Tous vos devis et factures enregistrés sur ce PC. Cliquez <b>Ouvrir</b> pour
   recharger un document, <b>Copie</b> pour en créer une copie avec le N° suivant.</div>
+  <div style="margin:10px 0"><input id="docs-search" type="search" placeholder="🔍 Rechercher : N°, type, client, date, montant…" style="width:100%;max-width:420px;padding:8px 12px;border:1px solid #c9d2dc;border-radius:8px;font-size:.95rem"></div>
   <div class="tbl-wrap">
     <table class="std">
       <thead><tr><th>N°</th><th>Type</th><th>Client</th><th>Date</th><th>Montant TTC</th><th>Paiement</th><th>Actions</th></tr></thead>
@@ -502,7 +503,7 @@ select.ch-st.fait{background:#dff0e2}
       <label>Ville / Adresse <input id="nc-city" type="text"></label>
       <label>Téléphone <input id="nc-tel" type="tel"></label>
     </div>
-    <div class="rowbtns"><button class="btn btn-primary" id="b-addclient">Ajouter le client</button></div>
+    <div class="rowbtns"><button class="btn btn-primary" id="b-addclient">Ajouter le client</button><button class="btn" id="b-printclients">Imprimer / PDF</button></div>
   </div>
   <div class="tbl-wrap" style="margin-top:14px">
     <table class="std">
@@ -662,16 +663,17 @@ function montantEnLettres(v){
 /* ═════════════ État (localStorage) ═════════════ */
 var LS={company:'gdp_company', clients:'gdp_clients', docs:'gdp_docs', cur:'gdp_cur', exp:'gdp_exp', chantier:'gdp_chantier'};
 var company=Object.assign({
-  name:'LA MAISON DU PLACOPLÂTRE',
-  owner:'Sami Alayiet — Plâtrerie & aménagements',
+  name:'Sami Alayiet',
+  owner:'Plâtrerie & aménagements',
   address:'21 Rue Sana, Cité Ennassim, Borj Louzir 2073, Ariana',
   tel:'+216 22 784 561',
   email:'samialayiet@gmail.com',
   site:'lamaisonduplacoplatre.com',
   mf:'1559345/F'
 }, load(LS.company, {}));
-/* Migration : orthographe officielle « La Maison Du Placoplâtre » (comme le site web) */
-if(company.name==='LA MAISON DU PLACO PLÂTRE'){ company.name='LA MAISON DU PLACOPLÂTRE'; save(LS.company, company); }
+/* Migration : nom seul sur les documents — la marque reste réservée au site web */
+if(/maison du placo/i.test(company.name)){ company.name='Sami Alayiet'; save(LS.company, company); }
+if(/^Sami Alayiet\s*—/.test(company.owner)){ company.owner='Plâtrerie & aménagements'; save(LS.company, company); }
 var clients=load(LS.clients, null);
 if(!Array.isArray(clients)) clients=[{name:'Ecomat', city:'Mohammedia', tel:'58 681 409'}];
 var docs=load(LS.docs, []); if(!Array.isArray(docs)) docs=[];
@@ -963,7 +965,19 @@ function renderDocsTab(){
       +'<button class="btn btn-mini btn-danger" data-del="'+esc(d.id)+'">Suppr.</button>'
       +'</td></tr>';
   }).join(''):'<tr><td colspan="7" class="muted">Aucun document enregistré. Cliquez « Enregistrer » dans l\'onglet Document.</td></tr>';
+  filterDocs();
 }
+/* v6 — recherche dans la liste Documents (N°, type, client, date, montant) */
+function filterDocs(){
+  var q=($('docs-search')&&$('docs-search').value||'').toLowerCase().trim();
+  var rows=$('docs-tbody').rows;
+  for(var i=0;i<rows.length;i++){
+    var c=rows[i].cells, txt='';
+    for(var j=0;j<Math.min(6,c.length);j++) txt+=' '+c[j].textContent.toLowerCase();
+    rows[i].style.display=(txt.indexOf(q)>=0)?'':'none';
+  }
+}
+$('docs-search').addEventListener('input', filterDocs);
 $('docs-tbody').addEventListener('change', function(e){
   var s=e.target.closest('select.pay-sel'); if(!s) return;
   var i=docs.findIndex(function(d){ return d.id===s.dataset.pay; }); if(i<0) return;
@@ -1243,6 +1257,40 @@ $('clients-tbody').addEventListener('click', function(e){
     }
   }
 });
+/* v6 — liste clients imprimable (fenêtre séparée, style Devis N65) */
+function printClients(){
+  if(!clients.length){ toast('Aucun client à imprimer'); return; }
+  var c=company||{}, w=window.open('','_blank');
+  if(!w){ toast('Autorisez les popups pour imprimer'); return; }
+  var rows=clients.map(function(cl,i){
+    return '<tr><td class="ctr">'+(i+1)+'</td><td><b>'+esc(cl.name||'')+'</b></td>'
+      +'<td>'+esc(cl.city||'')+'</td><td class="num">'+esc(cl.tel||'')+'</td></tr>';
+  }).join('');
+  var h='<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Liste des clients</title><style>'
+    +'@page{size:A4;margin:12mm 15mm 17mm} body{font-family:Georgia,"Times New Roman",serif;color:#242628;font-size:10.5pt;margin:0}'
+    +'.h{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #37464d;padding-bottom:8px}'
+    +'.h .l b{font-size:14pt;color:#37464d}.h .l{font-size:8.5pt;line-height:1.55}'
+    +'.h .r{text-align:right}.h .r h1{margin:0;font-size:17pt;color:#37464d}.h .r p{margin:2px 0;font-size:9.5pt}'
+    +'table{width:100%;border-collapse:collapse;margin-top:12px}th{background:#37464d;color:#fff;padding:5px 6px;font-size:9pt;border:1px solid #37464d;text-align:left}'
+    +'td{border:1px solid #abb8be;padding:5px 6px;font-size:9.5pt}tr:nth-child(even) td{background:#eceeef}'
+    +'.num{text-align:right}.ctr{text-align:center}.note{font-size:8.8pt;margin-top:12px;line-height:1.5}'
+    +'.ftr{position:fixed;bottom:8mm;left:0;right:0;text-align:center;font-size:7.5pt;color:#797f83;border-top:1px solid #abb8be;padding-top:4px}'
+    +'</style></head><body>'
+    +'<div class="h"><div class="l"><b>'+esc(c.name||'Sami Alayiet')+'</b><br>'
+    +esc(c.address||'21 Rue Sana, Cité Ennassim, Borj Louzir 2073, Ariana')+'<br>'
+    +'Tél / WhatsApp : '+esc(c.tel||'+216 22 784 561')+'<br>'
+    +esc(c.email||'samialayiet@gmail.com')+' — '+esc(c.site||'lamaisonduplacoplatre.com')+'<br>MF : '+esc(c.mf||'1559345/F')+'</div>'
+    +'<div class="r"><h1>Liste des clients</h1><p>'+clients.length+' client(s) — au '+fmtDate(todayISO())+'</p></div></div>'
+    +'<table><tr><th class="ctr">N°</th><th>Nom / Raison sociale</th><th>Ville / Adresse</th><th>Téléphone</th></tr>'+rows+'</table>'
+    +'<p class="note">Retrouvez cette liste dans l\'app Gestion Devis & Factures — onglet Clients : '
+    +'un clic sur « Ouvrir dans le document » charge le client automatiquement.</p>'
+    +'<div class="ftr">'+esc(c.name||'Sami Alayiet')+' · '+esc(c.site||'lamaisonduplacoplatre.com')
+    +' · Tél / WhatsApp : '+esc(c.tel||'+216 22 784 561')+'</div>'
+    +'<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print()},150)}<\/scr'+'ipt>'
+    +'</body></html>';
+  w.document.write(h); w.document.close(); w.focus();
+}
+$('b-printclients').addEventListener('click', printClients);
 $('b-addclient').addEventListener('click', function(){
   var name=$('nc-name').value.trim();
   if(!name){ toast('Saisissez le nom du client'); return; }
@@ -1554,13 +1602,13 @@ function chPrint(title, bodyHtml){
     +'.sig>div{width:46%;border-top:1px solid #abb8be;padding-top:6px;font-size:9.5pt}'
     +'.ftr{position:fixed;bottom:8mm;left:0;right:0;text-align:center;font-size:7.5pt;color:#797f83;border-top:1px solid #abb8be;padding-top:4px}'
     +'</style></head><body>'
-    +'<div class="h"><div class="l"><b>'+esc(c.name||'LA MAISON DU PLACOPLÂTRE')+'</b><br>'
+    +'<div class="h"><div class="l"><b>'+esc(c.name||'Sami Alayiet')+'</b><br>'
     +esc(c.address||'21 Rue Sana, Cité Ennassim, Borj Louzir 2073, Ariana')+'<br>'
     +'Tél / WhatsApp : '+esc(c.tel||'+216 22 784 561')+'<br>'
     +esc(c.email||'samialayiet@gmail.com')+' — lamaisonduplacoplatre.com<br>MF : '+esc(c.mf||'1559345/F')+'</div>'
     +'<div class="r"><h1>'+esc(title)+'</h1><p><b>'+esc(chantier.ref||'')+'</b></p><p>'+esc(chantier.nom||'')+' — '+esc(chantier.client||'')+'</p></div></div>'
     +bodyHtml
-    +'<div class="ftr">'+esc(c.name||'La Maison Du Placoplâtre')+' · lamaisonduplacoplatre.com · Tél / WhatsApp : '+esc(c.tel||'+216 22 784 561')+'</div>'
+    +'<div class="ftr">'+esc(c.name||'Sami Alayiet')+' · lamaisonduplacoplatre.com · Tél / WhatsApp : '+esc(c.tel||'+216 22 784 561')+'</div>'
     +'<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print()},150)}<\/scr'+'ipt>'
     +'</body></html>';
   w.document.write(h); w.document.close(); w.focus();
@@ -1579,7 +1627,7 @@ function printAcompte(){
     +'<p class="note"><b>Mode de paiement</b> — chèque, virement bancaire ou espèces ; un reçu est remis immédiatement au versement. '
     +'La facture finale acquittée est remise à la réception des travaux.</p>'
     +'<div class="sig"><div>Le client (versement de l\u2019acompte)<br><br><br>(date et signature)</div>'
-    +'<div><b>Le prestataire</b> — '+esc((company&&company.name)||'La Maison Du Placoplâtre')+'<br><br><br>(date et signature)</div></div>';
+    +'<div><b>Le prestataire</b> — '+esc((company&&company.name)||'Sami Alayiet')+'<br><br><br>(date et signature)</div></div>';
   chPrint('FACTURE D\u2019ACOMPTE', b);
 }
 function printListe(){
