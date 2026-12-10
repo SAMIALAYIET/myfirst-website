@@ -1,6 +1,6 @@
 /* Service worker — Gestion Devis & Factures v5 (La Maison Du Placoplâtre)
    Cache-first : l'app fonctionne même sans connexion. */
-var CACHE = 'gdp-v5-1';
+var CACHE = 'gdp-v5-2';
 var PRECACHE = [
   './gestion-devis-factures.html',
   './gestion-devis-manifest.json',
