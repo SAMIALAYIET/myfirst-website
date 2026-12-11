@@ -245,7 +245,7 @@ select.ch-st.fait{background:#dff0e2}
         <h2>Document</h2>
         <div class="grid">
           <label>Type
-            <select id="f-type"><option>Devis</option><option>Facture</option></select>
+            <select id="f-type"><option>Devis</option><option>Facture</option><option>Facture d'acompte</option></select>
           </label>
           <label>N°
             <input id="f-num" type="text" inputmode="numeric">
@@ -586,8 +586,8 @@ select.ch-st.fait{background:#dff0e2}
 
 <div id="toast"></div>
 <datalist id="unitlist">
-  <option value="m2"><option value="ml"><option value="U"><option value="forfait">
-  <option value="lot"><option value="ens"><option value="jour"><option value="h">
+  <option value="m2"></option><option value="ml"></option><option value="U"></option><option value="forfait"></option>
+  <option value="lot"></option><option value="ens"></option><option value="jour"></option><option value="h"></option>
 </datalist>
 
 <script>
@@ -684,13 +684,14 @@ if(!usedNums||typeof usedNums!=='object'||!usedNums.Devis||!usedNums.Facture){
   usedNums={Devis:{}, Facture:{}};
 }
 /* fusion des documents existants (migration + imports) — idempotent */
-docs.forEach(function(d){ var t=d.type==='Facture'?'Facture':'Devis';
+docs.forEach(function(d){ var t=typeOf(d);
   if(d.num) usedNums[t][String(d.num).trim().toUpperCase()]=1; });
 save(LSX.nums, usedNums);
 var reservedNext=load(LSX.nres, null);
 if(!reservedNext||typeof reservedNext!=='object') reservedNext={Devis:'', Facture:''};
 function normNumKey(n){ return String(n==null?'':n).trim().toUpperCase(); }
-function typeOf(d){ return (d&&d.type==='Facture')?'Facture':'Devis'; }
+function isInvoice(d){ return !!d&&(d.type==='Facture'||d.type==='Facture d\'acompte'); }
+function typeOf(d){ return isInvoice(d)?'Facture':'Devis'; }
 function markNumUsed(t, n){ if(!n) return; usedNums[t][normNumKey(n)]=1; save(LSX.nums, usedNums); }
 function numTaken(t, key){ return !!usedNums[t][key]; }
 var exps=load(LS.exp, null);
@@ -750,9 +751,11 @@ function payState(d){
 
 /* ═════════════ Aperçu du document ═════════════ */
 function renderPreview(){
-  var t=compute(doc), isDevis=(doc.type!=='Facture');
-  var title=isDevis?'DEVIS':'FACTURE';
-  var arrete=(isDevis?'Arrêté le présent devis à la somme de : ':'Arrêtée la présente facture à la somme de : ')
+  var t=compute(doc), isDevis=(doc.type==='Devis'), isAcompte=(doc.type==='Facture d\'acompte');
+  var title=isDevis?'DEVIS':(isAcompte?'FACTURE D\'ACOMPTE':'FACTURE');
+  var arrete=(isDevis?'Arrêté le présent devis à la somme de : '
+    : isAcompte?'Arrêtée la présente facture d\'acompte à la somme de : '
+    : 'Arrêtée la présente facture à la somme de : ')
     + montantEnLettres(t.ttc)+'.';
   var h='';
   h+='<div class="doc-head"><div class="dh-l">'
@@ -812,6 +815,9 @@ function renderPreview(){
   h+='<p class="cond"><b>Conditions.</b> Délai d\'exécution : '+fmtQty(num(doc.delay))
     +' jours ouvrables après acceptation du '+(isDevis?'devis':'document')
     +'. Paiement : '+fmtQty(num(doc.pay1))+' % à la commande, '+fmtQty(num(doc.pay2))+' % à la fin des travaux.</p>';
+  if(isAcompte){
+    h+='<p class="cond"><b>Acompte.</b> Acompte de '+fmtQty(num(doc.pay1))+' % — solde à la fin des travaux.</p>';
+  }
   if(!isDevis){
     var p=payState(doc);
     h+='<p class="cond"><b>Situation du paiement.</b> '
@@ -903,11 +909,11 @@ $('b-addline').addEventListener('click', function(){
 });
 /* ═══ v5 — changement de type : N° verrouillé par type + champs paiement ═══ */
 $('f-type').addEventListener('change', function(){
-  var t=$('f-type').value;
-  $('pay-fields').style.display=(t==='Facture')?'grid':'none';
-  if(doc.num && numTaken(t, normNumKey(doc.num))){
-    var nn=nextNum(t);
-    toast('N° '+doc.num+' déjà réservé en '+t+' — nouveau N° : '+nn);
+  var t=$('f-type').value, ser=typeOf({type:t});
+  $('pay-fields').style.display=(t!=='Devis')?'grid':'none';
+  if(doc.num && numTaken(ser, normNumKey(doc.num))){
+    var nn=nextNum(ser);
+    toast('N° '+doc.num+' déjà réservé — nouveau N° : '+nn);
     doc.num=nn; $('f-num').value=nn;
   }
   curDirty();
@@ -947,7 +953,7 @@ function renderDocsTab(){
     return (num(b.num)-num(a.num))||((b.savedAt||0)-(a.savedAt||0)); });
   $('docs-tbody').innerHTML=rows.length?rows.map(function(d){
     var t=compute(d), ps;
-    if(d.type==='Facture'){
+    if(isInvoice(d)){
       var p=payState(d);
       ps='<select class="pay-sel '+p.st+'" data-pay="'+esc(d.id)+'">'
         +'<option value="attente"'+(p.st==='attente'?' selected':'')+'>En attente</option>'
@@ -1146,7 +1152,7 @@ function inPer(iso){
 var MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 /* ═══ v5 — trésorerie : suivi des paiements (toutes factures) ═══ */
 function renderTreso(){
-  var facs=docs.filter(function(d){ return d.type==='Facture'; });
+  var facs=docs.filter(function(d){ return isInvoice(d); });
   var enc=0, reste=0, att=0, prt=0, nP=0, nA=0, nPart=0;
   facs.forEach(function(d){
     var p=payState(d); enc+=p.paid; reste+=p.reste;
@@ -1166,7 +1172,7 @@ function renderTreso(){
 }
 function renderBilan(){
   renderTreso();
-  var facs=docs.filter(function(d){ return d.type==='Facture'&&inPer(d.date); });
+  var facs=docs.filter(function(d){ return isInvoice(d)&&inPer(d.date); });
   var devs=docs.filter(function(d){ return d.type!=='Facture'&&inPer(d.date); });
   var exs=exps.filter(function(x){ return inPer(x.date); });
   var ca=0; facs.forEach(function(d){ ca+=compute(d).ttc; });
@@ -1768,7 +1774,7 @@ renderExp();
 setPer('mois');
 /* ═══ v5 — init : sauvegarde auto, rappel, numérotation, PWA ═══ */
 maybeAutoBackup(); checkBackupBanner(); updateAbInfo(); renderNumParam();
-$('pay-fields').style.display=($('f-type').value==='Facture')?'grid':'none';
+$('pay-fields').style.display=($('f-type').value!=='Devis')?'grid':'none';
 if('serviceWorker' in navigator && location.protocol==='https:'){
   navigator.serviceWorker.register('sw.js').catch(function(){});
 }
