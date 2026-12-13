@@ -44,7 +44,7 @@ body{font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:
 
 /* ── Éditeur ─────────────────────────────────────────────────────────────── */
 .docwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
-@media(min-width:1150px){.docwrap{grid-template-columns:minmax(360px,5fr) minmax(430px,7fr)}
+@media(min-width:1150px){.docwrap{grid-template-columns:minmax(430px,7fr) minmax(360px,5fr)}
   .preview-wrap{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}}
 .card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:14px}
 .card h2{font-size:1rem;margin:0 0 10px;color:var(--header-fill);border-bottom:2px solid var(--header-fill);
@@ -61,20 +61,20 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .span2{grid-column:1/-1}
 
 /* lignes */
-.line{display:grid;grid-template-columns:minmax(0,1fr) 70px 78px 100px 54px 108px 102px;gap:6px;
+.line{display:grid;grid-template-columns:minmax(0,1fr) 52px 60px 84px 46px 92px 84px;gap:5px;
       align-items:start;padding:10px 0;border-bottom:1px dashed var(--border)}
 .line:nth-child(even){background:var(--page-bg)}
 .l-desc{min-height:54px}
 .l-num{text-align:right}
 .l-mt{font-variant-numeric:tabular-nums;padding:8px 6px 0;text-align:right;color:var(--header-fill);font-weight:600}
-.l-actions{display:flex;gap:4px;justify-content:flex-start}
-.l-actions .btn{padding:5px 9px}
+.l-actions{display:flex;gap:3px;justify-content:flex-start}
+.l-actions .btn{padding:5px 7px}
 @media(max-width:720px){
   .line{grid-template-columns:1fr 1fr 1fr}
   .l-desc{grid-column:1/-1}
   .l-actions{grid-column:1/-1;justify-content:flex-end}
 }
-#lines-head{display:grid;grid-template-columns:minmax(0,1fr) 70px 78px 100px 54px 108px 102px;gap:6px;
+#lines-head{display:grid;grid-template-columns:minmax(0,1fr) 52px 60px 84px 46px 92px 84px;gap:5px;
             font-size:.75rem;color:var(--muted);padding-bottom:4px;font-weight:600}
 @media(max-width:720px){#lines-head{display:none}}
 
@@ -855,11 +855,22 @@ function renderLines(){
       +'</div></div>';
   });
   $('lines').innerHTML=h;
+  var tas=$('lines').querySelectorAll('.l-desc');
+  for(var k=0;k<tas.length;k++) grow(tas[k]);
 }
+/* ajuste la hauteur de la case Désignation à son texte (pas de texte coupé) */
+function grow(t){
+  t.style.height='auto';
+  t.style.height=Math.max(t.scrollHeight,54)+'px';
+}
+window.addEventListener('resize', function(){
+  var tas=document.querySelectorAll('.l-desc');
+  for(var k=0;k<tas.length;k++) grow(tas[k]);
+});
 $('lines').addEventListener('input', function(e){
   var row=e.target.closest('.line'); if(!row) return;
   var i=+row.dataset.i, l=doc.lines[i]; if(!l) return;
-  if(e.target.classList.contains('l-desc')) l.desc=e.target.value;
+  if(e.target.classList.contains('l-desc')){ l.desc=e.target.value; grow(e.target); }
   else if(e.target.classList.contains('l-unit')) l.unit=e.target.value;
   else if(e.target.classList.contains('l-qty')){
     l.qty=e.target.value; row.querySelector('.l-mt').textContent=fmt(num(l.qty)*num(l.pu)); }
