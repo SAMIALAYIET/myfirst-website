@@ -59,6 +59,10 @@ textarea{resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
 .rowbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .span2{grid-column:1/-1}
+.tranche{display:grid;grid-template-columns:70px minmax(0,1fr) 34px;gap:6px;margin-bottom:6px}
+.tr-pct{text-align:right}
+#tr-total{font-size:.85rem;font-weight:600;color:var(--accent)}
+#tr-total.bad{color:#b91c1c}
 
 /* lignes */
 .line{display:grid;grid-template-columns:minmax(0,1fr) 52px 60px 84px 46px 92px 84px;gap:5px;
@@ -304,12 +308,14 @@ select.ch-st.fait{background:#dff0e2}
           <label>Délai (jours ouvrables)
             <input id="f-delay" type="text" inputmode="decimal" value="15">
           </label>
-          <label>% à la commande
-            <input id="f-pay1" type="text" inputmode="decimal" value="40">
-          </label>
-          <label>% à la fin des travaux
-            <input id="f-pay2" type="text" inputmode="decimal" value="60">
-          </label>
+        </div>
+        <div style="margin-top:10px">
+          <div style="font-size:.82rem;color:var(--muted);font-weight:500;margin-bottom:6px">Répartition du paiement (modifiable) — % puis moment de chaque tranche</div>
+          <div id="tranches"></div>
+          <div class="rowbtns" style="margin-top:8px">
+            <button class="btn" id="b-addtranche" type="button">+ Ajouter une tranche</button>
+            <span id="tr-total"></span>
+          </div>
         </div>
         <div class="grid" id="pay-fields" style="display:none;margin-top:10px">
           <label>Statut du paiement
@@ -812,11 +818,21 @@ function renderPreview(){
     +'<td class="tv ttl ttc">'+fmt(t.ttc)+NB+'DT</td></tr>'
     +'</table>';
   if(doc.rem) h+='<p class="cond"><b>Remarques.</b> '+esc(doc.rem)+'</p>';
+  var trs=(doc.paiement&&doc.paiement.length)?doc.paiement
+    :[{pct:(doc.pay1===''||doc.pay1==null)?40:doc.pay1, lib:'à la commande'},
+      {pct:(doc.pay2===''||doc.pay2==null)?60:doc.pay2, lib:'à la fin des travaux'}];
+  var trSum=trs.reduce(function(a,x){ return a+num(x.pct); },0);
+  var payTxt=trs.map(function(x){
+    var lib=String(x.lib||'').trim();
+    return fmtQty(num(x.pct))+'%'+(lib?' '+esc(lib):'')
+      +' ('+fmt(t.ttc*num(x.pct)/100)+NB+'DT'+(trSum===100?' TTC':'')+')';
+  }).join(', ');
   h+='<p class="cond"><b>Conditions.</b> Délai d\'exécution : '+fmtQty(num(doc.delay))
     +' jours ouvrables après acceptation du '+(isDevis?'devis':'document')
-    +'. Paiement : '+fmtQty(num(doc.pay1))+' % à la commande, '+fmtQty(num(doc.pay2))+' % à la fin des travaux.</p>';
+    +'. Paiement'+(trs.length>1?' en '+trs.length+' tranches':'')+' : '+payTxt+'.</p>';
   if(isAcompte){
-    h+='<p class="cond"><b>Acompte.</b> Acompte de '+fmtQty(num(doc.pay1))+' % — solde à la fin des travaux.</p>';
+    h+='<p class="cond"><b>Acompte.</b> Acompte de '+fmtQty(num(doc.pay1))+' %'
+      +(trs.length>2?' — solde réparti en '+(trs.length-1)+' tranches selon l\'échéancier du devis':' — solde à la fin des travaux')+'.</p>';
   }
   if(!isDevis){
     var p=payState(doc);
@@ -907,8 +923,6 @@ $('b-addline').addEventListener('click', function(){
  ['f-objet', function(v){ doc.objet=v; }],
  ['f-tva', function(v){ doc.tva=v; }],
  ['f-delay', function(v){ doc.delay=v; }],
- ['f-pay1', function(v){ doc.pay1=v; }],
- ['f-pay2', function(v){ doc.pay2=v; }],
  ['f-rem', function(v){ doc.rem=v; }],
  ['f-paystat', function(v){ doc.payStatus=v;
    if(v==='paye') doc.payPaid=compute(doc).ttc;
@@ -917,6 +931,47 @@ $('b-addline').addEventListener('click', function(){
  ['f-paypaid', function(v){ doc.payPaid=v; }]
 ].forEach(function(pair){
   $(pair[0]).addEventListener('input', function(){ pair[1]($(pair[0]).value); curDirty(); });
+});
+/* ═══ répartition du paiement — tranches modifiables (% + libellé) ═══ */
+function renderTranches(){
+  var h='';
+  doc.paiement.forEach(function(x,i){
+    h+='<div class="tranche" data-i="'+i+'">'
+      +'<input class="tr-pct" type="text" inputmode="decimal" value="'+esc(x.pct)+'" title="Pourcentage de la tranche">'
+      +'<input class="tr-lib" type="text" value="'+esc(x.lib)+'" title="Moment de la tranche (à la commande, à mi-parcours des travaux, à l\'achèvement…)">'
+      +'<button class="btn btn-mini btn-danger tr-del" type="button" title="Supprimer cette tranche">✕</button>'
+      +'</div>';
+  });
+  $('tranches').innerHTML=h;
+  trTotal();
+}
+function trTotal(){
+  var s=doc.paiement.reduce(function(a,x){ return a+num(x.pct); },0);
+  var el=$('tr-total');
+  el.textContent='Total : '+fmtQty(s)+' %'+(s===100?' ✓':'');
+  el.classList.toggle('bad', s!==100);
+  doc.pay1=doc.paiement.length?doc.paiement[0].pct:40;
+  doc.pay2=String(Math.max(0,100-num(doc.pay1)));
+}
+$('tranches').addEventListener('input', function(e){
+  var row=e.target.closest('.tranche'); if(!row) return;
+  var i=+row.dataset.i;
+  if(e.target.classList.contains('tr-pct')) doc.paiement[i].pct=e.target.value;
+  else if(e.target.classList.contains('tr-lib')) doc.paiement[i].lib=e.target.value;
+  trTotal(); curDirty();
+});
+$('tranches').addEventListener('click', function(e){
+  var b=e.target.closest('button.tr-del'); if(!b) return;
+  var i=+b.closest('.tranche').dataset.i;
+  if(doc.paiement.length<=1){ toast('Il faut au moins une tranche'); return; }
+  doc.paiement.splice(i,1); renderTranches(); curDirty();
+});
+$('b-addtranche').addEventListener('click', function(){
+  var s=doc.paiement.reduce(function(a,x){ return a+num(x.pct); },0);
+  doc.paiement.push({pct:String(Math.max(0,100-s)), lib:'au cours des travaux'});
+  renderTranches(); curDirty();
+  var rows=$('tranches').querySelectorAll('.tr-lib');
+  if(rows.length) rows[rows.length-1].focus();
 });
 /* ═══ v5 — changement de type : N° verrouillé par type + champs paiement ═══ */
 $('f-type').addEventListener('change', function(){
@@ -1768,8 +1823,11 @@ function fillForm(){
   $('f-objet').value=doc.objet||'';
   $('f-tva').value=(doc.tva===''||doc.tva==null)?19:doc.tva;
   $('f-delay').value=(doc.delay===''||doc.delay==null)?15:doc.delay;
-  $('f-pay1').value=(doc.pay1===''||doc.pay1==null)?40:doc.pay1;
-  $('f-pay2').value=(doc.pay2===''||doc.pay2==null)?60:doc.pay2;
+  if(!doc.paiement||!doc.paiement.length){
+    doc.paiement=[{pct:(doc.pay1===''||doc.pay1==null)?40:doc.pay1, lib:'à la commande'},
+                  {pct:(doc.pay2===''||doc.pay2==null)?60:doc.pay2, lib:'à la fin des travaux'}];
+  }
+  renderTranches();
   $('f-rem').value=doc.rem||'';
   $('f-paystat').value=doc.payStatus||'attente';
   $('f-paypaid').value=doc.payPaid==null?'':doc.payPaid;
