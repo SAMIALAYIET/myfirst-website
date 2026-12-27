@@ -82,19 +82,6 @@ p.sous-titre{max-width:640px;color:var(--gris);margin-top:1.05rem;font-size:1.05
 .bandeau-cta:hover{background:var(--or);color:var(--noir)}
 @media(max-width:600px){.bandeau-offre{font-size:.76rem;line-height:1.55}.bandeau-cta{display:block;width:100%;max-width:280px;margin:.5rem auto 0}}
 
-/* ─── TOAST PREUVE SOCIALE (bas à droite, un seul popup auto) ─── */
-.popup-social{display:none;position:fixed;bottom:5.8rem;right:1.4rem;z-index:140;background:var(--blanc);border:1px solid var(--ligne);border-left:4px solid var(--or);box-shadow:0 14px 34px rgba(28,27,24,.16);max-width:min(360px,calc(100vw - 2.8rem))}
-.popup-social.actif{display:flex;animation:monteSocial .45s ease}
-@keyframes monteSocial{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-.popup-social .social-close{position:absolute;top:.3rem;right:.45rem;background:none;border:none;font-size:1.3rem;color:var(--gris);cursor:pointer;line-height:1}
-.popup-social .social-close:hover{color:var(--noir)}
-.popup-social-corps{display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem;cursor:pointer}
-.popup-social-icone{width:54px;height:54px;border-radius:50%;background:var(--creme);border:1px solid var(--ligne);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
-.popup-social-txt b{display:block;font-size:1rem;color:var(--noir)}
-.popup-social-txt span{display:block;font-size:.9rem;color:var(--gris);line-height:1.45}
-.popup-social-txt .popup-social-temps{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--or);margin-top:.25rem}
-@media(max-width:600px){.popup-social{right:1rem}}
-
 header{position:sticky;top:0;z-index:100;background:var(--creme);border-bottom:1px solid var(--ligne)}
 .barre-ville{text-align:center;font-size:.68rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gris);padding:.55rem;border-bottom:1px solid var(--ligne)}
 .nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;max-width:1240px;margin:0 auto;gap:1rem}
@@ -225,7 +212,7 @@ footer .copyright{max-width:1200px;margin:3rem auto 0;padding-top:1.5rem;border-
 .modal-card span{font-size:.75rem;color:var(--gris);display:block;margin-bottom:1rem}
 .modal-card .go{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--or);font-weight:600}
 
-@media(prefers-reduced-motion:reduce){.modal-overlay.actif,.popup-social.actif{animation:none}}
+@media(prefers-reduced-motion:reduce){.modal-overlay.actif{animation:none}}
 @keyframes fadeIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 
 .apparait{opacity:0;transform:translateY(20px);transition:.7s}
@@ -438,12 +425,8 @@ footer .copyright{max-width:1200px;margin:3rem auto 0;padding-top:1.5rem;border-
 <section>
  <div class="conteneur">
   <span class="sur-titre">Expériences clients</span>
-  <h2>Avis clients : la confiance des maisons<br>qui exigent <em>le mieux</em>.</h2>
-  <div class="grille-tem">
-   <div class="tem-carte apparait"><span class="guillemet" aria-hidden="true">“</span><div class="etoiles" aria-label="5 étoiles sur 5">★★★★★</div><p>Cloison posée en 2 jours, finition parfaite, prête à peindre. Prix respecté au dinar près.</p><div class="tem-auteur"><div class="initiales" aria-hidden="true">MB</div><div class="qui"><b>Mohamed B.</b><span>Ariana</span></div></div></div>
-   <div class="tem-carte apparait"><span class="guillemet" aria-hidden="true">“</span><div class="etoiles" aria-label="5 étoiles sur 5">★★★★★</div><p>Faux plafond avec spots LED : résultat magnifique, chantier propre chaque soir.</p><div class="tem-auteur"><div class="initiales" aria-hidden="true">ST</div><div class="qui"><b>Salma T.</b><span>La Soukra</span></div></div></div>
-   <div class="tem-carte apparait"><span class="guillemet" aria-hidden="true">“</span><div class="etoiles" aria-label="5 étoiles sur 5">★★★★★</div><p>Doublage isolant de notre villa : la maison est plus calme et chaude en hiver.</p><div class="tem-auteur"><div class="initiales" aria-hidden="true">KN</div><div class="qui"><b>Karim &amp; Nadia</b><span>Gammarth</span></div></div></div>
-  </div>
+  <h2>Ce que disent <em>nos clients</em> sur Google.</h2>
+  <p class="sous-titre">Les avis de nos clients sont publiés sur notre fiche Google, avec leur note et leur date. Vous pouvez les consulter et laisser le vôtre.</p>
   <div class="cta-avis">
    <a class="btn btn-noir" href="https://g.page/r/CfBhf8QZiPTDEBM/review" target="_blank" rel="noopener" aria-label="Laisser un avis Google sur La Maison Du Placoplâtre (4,8 sur 5)">⭐ 4,8/5 sur Google — Laisser un avis</a>
    <span class="cta-avis-txt">Déjà 17 clients ont noté notre travail — merci à eux 🙏</span>
@@ -537,26 +520,15 @@ footer .copyright{max-width:1200px;margin:3rem auto 0;padding-top:1.5rem;border-
    <li><a href="https://wa.me/21622784561" target="_blank" rel="noopener">WhatsApp · +216 22 784 561</a></li>
    <li><a href="https://g.page/r/CfBhf8QZiPTDEBM/review" target="_blank" rel="noopener">⭐ 4,8/5 sur Google · Laisser un avis</a></li>
    <li><a href="politique-confidentialite.html">Politique de confidentialité</a></li>
+   <li><a href="mentions-legales.html">Mentions légales</a></li>
    <li><a href="mailto:samialayiet@gmail.com">samialayiet@gmail.com</a></li>
    <li><a href="#contact">Formulaire contact</a></li>
   </ul></div>
  </div>
- <div class="copyright">© 2026 La Maison Du Placoplâtre. Tous droits réservés. · Plaque de plâtre Tunisie · Prix placoplâtre Tunisie</div>
+ <div class="copyright">© 2026 La Maison Du Placoplâtre. Tous droits réservés. · <a href="mentions-legales.html" style="color:inherit">Mentions légales</a> · <a href="politique-confidentialite.html" style="color:inherit">Politique de confidentialité</a></div>
 </footer>
 
 
-<!-- Toast preuve sociale : le seul popup automatique — clients ayant obtenu un devis récemment -->
-<aside class="popup-social" id="popup-social" role="status" aria-live="polite">
- <button class="social-close" type="button" onclick="arreterPopupSocial()" aria-label="Fermer">&times;</button>
- <div class="popup-social-corps" onclick="ouvrirPopupDevis()" title="Estimer mon devis gratuit">
-  <span class="popup-social-icone" id="social-icone" aria-hidden="true">🧾</span>
-  <div class="popup-social-txt">
-   <b id="social-nom"></b>
-   <span id="social-detail"></span>
-   <span class="popup-social-temps" id="social-temps"></span>
-  </div>
- </div>
-</aside>
 
 <a class="wa-float" href="https://wa.me/21622784561" target="_blank" rel="noopener" aria-label="Contacter par WhatsApp">
  <span aria-hidden="true">💬</span>
@@ -618,84 +590,16 @@ function envoyerWaContact() {
   const t = 'Bonjour ! Je suis ' + $('c-nom').value.trim()
     + ' (' + $('c-tel').value.trim() + '). Projet : ' + $('c-msg').value.trim();
   window.open('https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(t), '_blank', 'noopener');
-  marquerContactVu();
 }
 
 function envoyerMailContact() {
   if (!validerContact()) return;
-  marquerContactVu();
   window.location.href = 'mailto:' + CONFIG.email
     + '?subject=' + encodeURIComponent('Contact site web')
     + '&body=' + encodeURIComponent(
         $('c-nom').value.trim() + ' — ' + $('c-tel').value.trim() + '\n' + $('c-msg').value.trim()
       );
 }
-
-/* ─── Toast preuve sociale (bas à droite) ─────────────────────── */
-/* Le seul popup automatique du site : des clients récents qui ont obtenu
-   un devis. PERSONNALISEZ la liste avec vos vrais clients et montants.
-   S'arrête définitivement une fois le visiteur contacté (WhatsApp,
-   téléphone, formulaire) ou après fermeture manuelle. Une popup à la fois. */
-const VENTES_RECENTES = [
- { icone:'📐', nom:'Mohamed B.',    ville:'Ariana',    prestation:'Devis placo — cloisons',         montant:'1 250 DT', temps:'il y a 12 min' },
- { icone:'🎨', nom:'Salma T.',      ville:'La Soukra', prestation:'Devis peinture — intérieur',     montant:'980 DT',   temps:'il y a 26 min' },
- { icone:'💧', nom:'Karim & Nadia', ville:'Gammarth',  prestation:'Devis étanchéité — terrasse',    montant:'2 400 DT', temps:'il y a 1 h' },
- { icone:'📐', nom:'Nordine H.',    ville:'Tunis',     prestation:'Devis placo — plafond suspendu', montant:'760 DT',   temps:'il y a 2 h' },
- { icone:'🎨', nom:'Amira S.',      ville:'Ariana',    prestation:'Devis peinture — façade',        montant:'1 640 DT', temps:'il y a 3 h' },
- { icone:'📐', nom:'Yassine M.',    ville:'La Marsa',  prestation:'Devis placo — doublage isolant', montant:'3 100 DT', temps:'il y a 5 h' }
-];
-const INTERVALLE_SOCIAL = 15000; /* ms entre deux notifications — réglable ici */
-const DUREE_SOCIAL = 6000;       /* durée d'affichage d'une notification */
-const MAX_SOCIAL = 6;            /* notifications max par visite */
-const SOCIAL_CLE = 'socialOff', SOCIAL_JOURS = 3;
-
-let socialIndex = 0, socialVues = 0, socialTimer = null;
-
-function vuRecemment(cle, jours) {
-  try {
-    const t = Number(localStorage.getItem(cle));
-    return t > 0 && (Date.now() - t) < jours * 864e5;
-  } catch (e) { return false; }
-}
-function noter(cle) { try { localStorage.setItem(cle, String(Date.now())); } catch (e) {} }
-function modalOuvert() { return !!document.querySelector('.modal-overlay.actif'); }
-
-function fermerPopupSocial() { $('popup-social').classList.remove('actif'); }
-
-function arreterPopupSocial() {
-  fermerPopupSocial();
-  clearTimeout(socialTimer);
-  socialVues = MAX_SOCIAL;
-  noter(SOCIAL_CLE);
-}
-
-function afficherPopupSocial() {
-  if (socialVues >= MAX_SOCIAL || vuRecemment(SOCIAL_CLE, SOCIAL_JOURS)) return;
-  if (modalOuvert()) { socialTimer = setTimeout(afficherPopupSocial, 8000); return; }
-  const v = VENTES_RECENTES[socialIndex % VENTES_RECENTES.length];
-  socialIndex++;
-  $('social-icone').textContent = v.icone;
-  $('social-nom').textContent = v.nom + ' · ' + v.ville;
-  $('social-detail').textContent = v.prestation + ' — ' + v.montant;
-  $('social-temps').textContent = v.temps;
-  $('popup-social').classList.add('actif');
-  socialVues++;
-  setTimeout(() => $('popup-social').classList.remove('actif'), DUREE_SOCIAL);
-  socialTimer = setTimeout(afficherPopupSocial, INTERVALLE_SOCIAL);
-}
-setTimeout(afficherPopupSocial, 6000); /* première notification à 6 s */
-
-/* le visiteur vous a contacté : plus aucun popup */
-function marquerContactVu() {
-  noter(SOCIAL_CLE);
-  socialVues = MAX_SOCIAL;
-  clearTimeout(socialTimer);
-  fermerPopupSocial();
-}
-document.addEventListener('click', e => {
-  const a = e.target.closest && e.target.closest('a[href^="https://wa.me"], a[href^="tel:"]');
-  if (a) marquerContactVu();
-});
 
 /* ─── Navigation & animations ─────────────────────────────────── */
 $('burger').onclick = () => $('menu').classList.toggle('ouvert');
